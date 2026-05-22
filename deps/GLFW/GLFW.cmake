@@ -7,9 +7,12 @@ else()
 endif()
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    set(_glfw_use_wayland "-DGLFW_USE_WAYLAND=ON")
+    # Ubuntu build hosts may not have KDE Extra CMake Modules (ECM), which
+    # GLFW 3.3.7 requires when Wayland is enabled. Build the dependency with
+    # X11 support instead so the Ubuntu package can be produced without ECM.
+    set(_glfw_use_wayland "-DGLFW_USE_WAYLAND=OFF")
 else()
-    set(_glfw_use_wayland "-DGLFW_USE_WAYLAND=FF")
+    set(_glfw_use_wayland "-DGLFW_USE_WAYLAND=OFF")
 endif()
 
 orcaslicer_add_cmake_project(GLFW

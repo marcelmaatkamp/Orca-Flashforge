@@ -29,12 +29,17 @@ echo -n "[9/9] Generating Linux app..."
 
     # copy Resources
     cp -Rf ../resources package/resources
-    cp -f src/@SLIC3R_APP_CMD@ package/bin/@SLIC3R_APP_CMD@
+    cp -f "src/@SLIC3R_APP_CMD@" "package/bin/@SLIC3R_APP_CMD@"
+    if command -v patchelf >/dev/null 2>&1; then
+        # Avoid leaking Homebrew build-time library paths into the AppImage runtime.
+        # Those paths can make GTK/GLib load a mismatched runtime and crash at startup.
+        patchelf --set-rpath "\$ORIGIN" "package/bin/@SLIC3R_APP_CMD@" || true
+    fi
     # remove unneeded po from resources
     ## find package/resources/localization -name "*.po" -type f -delete ## FIXME: DD - do we need this?
 
     # create bin
-cat << EOF >@SLIC3R_APP_CMD@
+cat << EOF >"@SLIC3R_APP_CMD@"
 #!/bin/bash
 DIR=\$(readlink -f "\$0" | xargs dirname)
 export LD_LIBRARY_PATH="\$DIR/bin:\$LD_LIBRARY_PATH"
@@ -65,8 +70,8 @@ fi
 exec "\$DIR/bin/@SLIC3R_APP_CMD@" "\$@"
 EOF
 
-    chmod ug+x @SLIC3R_APP_CMD@
-    cp -f @SLIC3R_APP_CMD@ package/@SLIC3R_APP_CMD@
+    chmod ug+x "@SLIC3R_APP_CMD@"
+    cp -f "@SLIC3R_APP_CMD@" "package/@SLIC3R_APP_CMD@"
     pushd package
     tar -cvf ../@SLIC3R_APP_KEY@.tar .  &>/dev/null
     popd
