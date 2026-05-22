@@ -1,4 +1,43 @@
 # Orca-Flashforge
+
+## Fork notes: Ubuntu AppImage build fixes
+
+This fork contains a small set of Linux/Ubuntu build and packaging fixes made while building Orca-Flashforge as an AppImage on Ubuntu 24.04.
+
+Goal:
+- Produce a working Ubuntu x86_64 AppImage from the upstream Orca-Flashforge source tree.
+- Keep the changes limited to build/dependency/package scripts; no slicer behavior or printer-profile logic was intentionally changed.
+
+What was changed and why:
+- `BuildLinux.sh`: uses the actual CMake target `OrcaSlicer_profile_validator` instead of the non-existing `Orca-Flashforge_profile_validator` target.
+- `deps/GLFW/GLFW.cmake`: disables vendored GLFW Wayland support for this build path to avoid the extra KDE ECM dependency; the app can still run on Wayland desktops through XWayland.
+- `deps/TIFF/TIFF.cmake`: updates the TIFF archive checksum to match the currently downloaded upstream archive.
+- `src/platform/unix/BuildLinuxImage.sh.in`: quotes the `flash studio` executable name correctly and patches the packaged binary RUNPATH to `$ORIGIN`, preventing Homebrew GTK/GLib from leaking into the AppImage runtime.
+- `src/platform/unix/build_appimage.sh.in`: fixes the AppImageTool download URL and handles the `flash studio` executable name correctly.
+
+Result of the local build:
+- AppImage produced locally at `build/Orca-Flashforge_Linux_V2.3.0.AppImage`.
+- Tar package produced locally at `build/Orca-Flashforge.tar`.
+- The AppImage is not committed to git; it should be attached as a GitHub release asset if distribution is needed.
+- A headless smoke test with `xvfb-run` confirmed that the AppImage starts without the previous GTK resource crash/segmentation fault.
+
+Rebuild command used:
+
+```sh
+cd /home/marcel/projects/ad5x/Orca-Flashforge
+export PATH=/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew/opt/texinfo/bin:$PATH
+./BuildLinux.sh -dsi
+```
+
+If the application has already been compiled and only the AppImage packaging needs to be regenerated:
+
+```sh
+cd /home/marcel/projects/ad5x/Orca-Flashforge/build
+./src/BuildLinuxImage.sh -i
+```
+
+---
+
 Orca-Flashforge is an open source slicer for FDM printers.
 
 # How to compile
